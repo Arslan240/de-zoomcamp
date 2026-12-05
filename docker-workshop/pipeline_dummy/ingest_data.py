@@ -28,7 +28,7 @@ PARSE_DATES = ['tpep_pickup_datetime','tpep_dropoff_datetime']
 @click.command()
 @click.option("--pg-user",default="root")
 @click.option("--pg-pass",default="root")
-@click.option("--pg-host",default="localhost")
+@click.option("--pg-host",default="localhost", envvar="PG_HOST")
 @click.option("--pg-port",default=5432, type=int)
 @click.option("--pg-db",default="ny_taxi")
 @click.option("--year",default=2021,type=int)
@@ -45,9 +45,9 @@ def run(pg_user,pg_pass,pg_host,pg_port,pg_db,year,month,target_table,chunksize)
     first = True
     for chunk in tqdm(df_iter):
         if first:
-            chunk.head(0).to_sql(name='yellow_taxi_data', if_exists='replace', con=engine)
+            chunk.head(0).to_sql(name=target_table, if_exists='replace', con=engine)
             first=False
-        chunk.to_sql(name='yellow_taxi_data', con=engine, if_exists='append')
+        chunk.to_sql(name=target_table, con=engine, if_exists='append')
 
 
 if __name__ == "__main__":
