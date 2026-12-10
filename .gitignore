@@ -219,3 +219,12 @@ __marimo__/
 
 # Parquet
 *.parquet
+keys/
+*.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
