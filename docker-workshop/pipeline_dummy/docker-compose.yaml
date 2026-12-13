@@ -27,9 +27,9 @@ services:
 
   taxi_ingest:
     build: .
+    image: taxi_ingest:v001
     environment:
       PG_HOST: pgdatabase
-    command: ["--month=1"]
     depends_on:
       pgdatabase:
         condition: service_healthy
