@@ -1,5 +1,6 @@
 import requests
 import pandas as pd
+from sqlalchemy import create_engine,text
 from datetime import timedelta
 import click
 
@@ -68,13 +69,37 @@ def run(start, end=None):
     df = df.drop_duplicates(subset=['period_start'], ignore_index=True)
     return df
 
+def load(df, engine):
+    """We upsert the rows in this func. Update any similar rows and add new rows to the table carbon_intensity"""
+    min_period_start = df['period_start'].min()
+    max_period_start = df['period_start'].max()
+
+    with engine.begin() as conn:
+        # create the table first
+        conn.execute(text("CREATE TABLE IF NOT EXISTS carbon_intensity "
+        "(period_start TIMESTAMPTZ PRIMARY KEY, period_end TIMESTAMPTZ NOT NULL, forecast INTEGER, actual INTEGER, intensity_index VARCHAR)"))
+
+        # delete the rows from the table which has our min and max period starts
+        conn.execute(text("DELETE FROM carbon_intensity WHERE period_start >= :min AND period_start <= :max"),{"min":min_period_start,"max":max_period_start})
+
+        df.to_sql(con=conn,name="carbon_intensity",if_exists="append",index=False)
+
 
 @click.command()
 @click.option('--start', required=True, help="UTC, ISO 8601: YYYY-MM-DD or YYYY-MM-DDTHH:MM")
 @click.option('--end', help="UTC, ISO 8601, exclusive. Omit to fetch one day from --start.")
-def main(start, end):
+@click.option('--pg-user',default="root",help="User for postgresql.")
+@click.option('--pg-pass',default="root",help="Password for postgresql")
+@click.option('--pg-host',default="localhost")
+@click.option('--pg-port',default=5432,type=int)
+@click.option('--pg-db',default="gridwatch")
+def main(start, end,pg_user,pg_pass,pg_host,pg_port,pg_db):
     """Terminal entry point: reads options, calls run(), shows the result."""
+    url = f"postgresql://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}"
+    
     df = run(start, end)
+    engine = create_engine(url)
+    load(df,engine)
     print(f"{len(df)} rows")
     print(df.head())
 

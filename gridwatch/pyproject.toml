@@ -12,6 +12,7 @@ dependencies = [
     "jupyter>=1.1.1",
     "notebook>=7.6.6",
     "pandas>=3.1.2",
+    "sqlalchemy>=2.1.10",
 ]
 
 [project.scripts]
@@ -22,4 +23,6 @@ requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = []
+dev = [
+    "pgcli>=4.7.1",
+]
