@@ -90,7 +90,7 @@ def load(df, engine):
 @click.option('--end', help="UTC, ISO 8601, exclusive. Omit to fetch one day from --start.")
 @click.option('--pg-user',default="root",help="User for postgresql.")
 @click.option('--pg-pass',default="root",help="Password for postgresql")
-@click.option('--pg-host',default="localhost")
+@click.option('--pg-host',default="localhost",envvar="PG_HOST")
 @click.option('--pg-port',default=5432,type=int)
 @click.option('--pg-db',default="gridwatch")
 def main(start, end,pg_user,pg_pass,pg_host,pg_port,pg_db):

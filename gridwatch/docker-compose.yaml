@@ -21,6 +21,14 @@ services:
       - pgadmin_data:/var/lib/pgadmin
     ports:
       - "8050:80"
+  
+  gridwatch_ingest:
+    image: gridwatch_ingest:v001
+    build: .
+    environment:
+      PG_HOST: pgdatabase
+    
+
 volumes:
   gridwatch:
   pgadmin_data:
