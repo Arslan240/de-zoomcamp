@@ -1,0 +1,24 @@
+id: pratice-greetings
+namespace: zoomcamp
+
+inputs:
+  - id: username
+    type: STRING
+    description: the user to greet
+  
+  - id: seconds
+    type: FLOAT
+    description: the seconds to sleep
+
+tasks:
+  - id: greeting
+    type: io.kestra.plugin.core.log.Log
+    message: "Hello {{inputs.username}}!"
+  
+  - id: sleep
+    type: io.kestra.plugin.core.flow.Sleep
+    duration: "PT{{inputs.seconds}}S"
+
+  - id: goodbye
+    type: io.kestra.plugin.core.log.Log
+    message: "Goodbye {{inputs.username}}"
