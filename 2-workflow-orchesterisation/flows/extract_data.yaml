@@ -1,0 +1,63 @@
+id: extract_data
+namespace: zoomcamp
+
+inputs:
+  - id: from_date
+    type: DATE
+  
+  - id: to_date
+    type: DATE
+
+variables:
+  url: "https://api.carbonintensity.org.uk/intensity/{{inputs.from_date}}/{{inputs.to_date}}"
+
+tasks:
+  - id: extract
+    type: io.kestra.plugin.core.http.Download
+    uri: "{{render(vars.url)}}"
+  
+  - id: transform
+    type: io.kestra.plugin.scripts.python.Script
+    dependencies:
+      - kestra
+    inputFiles: 
+      data.json: "{{outputs.extract.uri}}"
+    outputFiles:
+      - "*.json"
+    containerImage: python:3.11-alpine
+    script: |
+      from kestra import Kestra
+      import json
+
+      with open('data.json','r') as file:
+        data = json.load(file)
+        data = data['data']
+        Kestra.outputs({'count': len(data)})
+
+      with open('intensity.json','w') as file:
+        json.dump(data, file, indent=4)
+  
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "The length of intensity outputs is {{outputs.transform.vars.count}}"
+
+  - id: query
+    type: io.kestra.plugin.jdbc.duckdb.Queries
+    inputFiles:
+      intensity.json: "{{outputs.transform.outputFiles['intensity.json']}}"
+    
+    sql: |
+      INSTALL json;
+      LOAD json;
+
+      SELECT 
+      ROUND(AVG(intensity.forecast),2) AS avg_forecast,
+      ROUND(AVG(intensity.actual),2) AS avg_actual
+      FROM read_json_auto('{{workingDir}}/intensity.json')
+    
+    fetchType: STORE
+
+
+
+
+
