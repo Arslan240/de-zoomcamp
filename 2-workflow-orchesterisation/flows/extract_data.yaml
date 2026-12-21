@@ -52,10 +52,14 @@ tasks:
 
       SELECT 
       ROUND(AVG(intensity.forecast),2) AS avg_forecast,
-      ROUND(AVG(intensity.actual),2) AS avg_actual
+      ROUND(AVG(intensity.actual),2) AS avg_actual,
+      COUNT(*) as total_count,
+      COUNT(intensity.actual) as non_null_count,
+      MIN("from"),
+      MAX("from")
       FROM read_json_auto('{{workingDir}}/intensity.json')
     
-    fetchType: STORE
+    fetchType: FETCH_ONE
 
 
 
