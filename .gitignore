@@ -228,3 +228,7 @@ keys/
 *.tfstate.*
 crash.log
 *.tfvars
+
+
+.env_encoded
+keys/
