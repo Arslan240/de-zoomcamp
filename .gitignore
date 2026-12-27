@@ -231,4 +231,5 @@ crash.log
 
 
 .env_encoded
+.env
 keys/
