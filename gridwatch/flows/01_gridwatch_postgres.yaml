@@ -9,6 +9,10 @@ namespace: zoomcamp
 #   - id: end
 #     type: DATETIME
 #     displayName: Select an end date
+
+concurrency:
+  behavior: QUEUE
+  limit: 1
     
 
 tasks:
@@ -16,17 +20,24 @@ tasks:
     type: io.kestra.plugin.docker.Run
     containerImage: gridwatch_ingest:v001
     networkMode: "gridwatch_default"
-    # we do -3 days because there is lag in property 'actual' in our db which is null for today and arrives around 40 to 50 hours late. so we on every fetch we get around 3 days prior upto today
-    commands: ["--start={{trigger.date | dateAdd(-3,'DAYS')}}", "--end={{trigger.date}}"]
     env:
       PG_PASS: "{{secret('PG_PASSWORD')}}"
       PG_HOST: "{{kv('PG_HOST')}}"
       PG_DB: "{{kv('PG_DB')}}"
       PG_USER: "{{kv('PG_USER')}}"
       PG_PORT: "{{kv('PG_PORT')}}"
+    retry:
+      type: exponential
+      interval: PT30S
+      maxInterval: PT8M
+      maxAttempts: 5
+      delayFactor: 2
+    # we do -3 days because there is lag in property 'actual' in our db which is null for today and arrives around 40 to 50 hours late. so we on every fetch we get around 3 days prior upto today
+    commands: ["--start={{trigger.date | dateAdd(-3,'DAYS')}}", "--end={{trigger.date}}"]
 
 triggers:
   - id: gridwatch_postgres_schedule
     type: io.kestra.plugin.core.trigger.Schedule
     cron: "0 9 * * *"
     timezone: Europe/London
+
