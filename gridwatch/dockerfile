@@ -10,6 +10,6 @@ COPY pyproject.toml .python-version uv.lock ./
 
 RUN uv sync --locked --no-dev
 
-COPY gridwatch_ingest.py .
+COPY gridwatch_ingest.py /code/
 
-ENTRYPOINT [ "python","gridwatch_ingest.py" ]
+ENTRYPOINT [ "python","/code/gridwatch_ingest.py" ]

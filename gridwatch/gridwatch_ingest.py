@@ -88,11 +88,11 @@ def load(df, engine):
 @click.command()
 @click.option('--start', required=True, help="UTC, ISO 8601: YYYY-MM-DD or YYYY-MM-DDTHH:MM")
 @click.option('--end', help="UTC, ISO 8601, exclusive. Omit to fetch one day from --start.")
-@click.option('--pg-user',default="root",help="User for postgresql.")
-@click.option('--pg-pass',default="root",help="Password for postgresql")
+@click.option('--pg-user',required=True,envvar="PG_USER",help="User for postgresql.")
+@click.option('--pg-pass',required=True,envvar="PG_PASS",help="Password for postgresql")
 @click.option('--pg-host',default="localhost",envvar="PG_HOST")
-@click.option('--pg-port',default=5432,type=int)
-@click.option('--pg-db',default="gridwatch")
+@click.option('--pg-port',default=5432,envvar="PG_PORT",type=int)
+@click.option('--pg-db',default="gridwatch",envvar="PG_DB",)
 def main(start, end,pg_user,pg_pass,pg_host,pg_port,pg_db):
     """Terminal entry point: reads options, calls run(), shows the result."""
     url = f"postgresql://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}"
