@@ -137,20 +137,6 @@ gridwatch/
 ├── pyproject.toml / uv.lock
 └── README.md
 ```
-
----
-
-## Roadmap
-
-- [x] API exploration, typed DataFrame, CLI, idempotent Postgres load
-- [x] Docker image; Kestra in the Compose stack
-- [x] Scheduled Kestra flow → Postgres (window, concurrency, retries)
-- [x] Terraform: GCS bucket + BigQuery dataset
-- [x] Raw data to GCS lake + 12-month backfill
-- [ ] Module 3: BigQuery external table → deduplicated, partitioned table
-- [ ] Module 4: dbt models and tests
-- [ ] Stretch: weather data (Open-Meteo), generation mix
-
 ---
 
 ## Security notes
