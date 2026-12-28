@@ -1,0 +1,40 @@
+id: 02_gridwatch_datalake
+namespace: zoomcamp
+
+variables:
+  PREFIX: "https://api.carbonintensity.org.uk/intensity"
+
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "gs://{{kv('GCP_BUCKET_NAME')}}/carbon-intensity/{{trigger.date | date('yyyy-MM-dd')}}.json"
+    
+  - id: extract
+    type: io.kestra.plugin.core.http.Download
+    uri: "{{vars.PREFIX}}/{{trigger.date | dateAdd(-3, 'DAYS')}}/{{trigger.date}}"
+  
+  - id: upload
+    type: io.kestra.plugin.gcp.gcs.Upload
+    from: "{{outputs.extract.uri}}"
+    to: "gs://{{kv('GCP_BUCKET_NAME')}}/carbon-intensity/{{trigger.date | date('yyyy-MM-dd')}}.json"
+  
+
+triggers:
+  - id: start
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 9 * * * "
+    timezone: Europe/London
+
+pluginDefaults:
+  - type: io.kestra.plugin.gcp    
+    values:
+      serviceAccount: "{{secret('GCP_CREDS')}}"
+      projectId: "{{kv('GCP_PROJECT_ID')}}"
+      location: "{{kv('GCP_LOCATION')}}"
+      bucket: "{{kv('GCP_BUCKET_NAME')}}"
+
+
+
+
+
+
